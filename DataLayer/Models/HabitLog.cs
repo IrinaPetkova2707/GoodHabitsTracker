@@ -3,28 +3,25 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using DataLayer.Common;
 
 namespace DataLayer.Models
 {
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
-
-    namespace DataLayer.Models
+    public class HabitLog
     {
-        public class HabitLog
-        {
-            [Key]
-            public int Id { get; set; }
+        [Key]
+        public int Id { get; set; }
 
-            public DateTime CompletedOn { get; set; }
+        public DateTime CompletedOn { get; set; }
 
-            [MaxLength(250)]
-            public string? Note { get; set; }
+        [MaxLength(DataConstants.HabitLog.NoteMaxLength)]
+        public string? Note { get; set; }
 
-            public int HabitId { get; set; }
+        public int HabitId { get; set; }
 
-            [ForeignKey(nameof(HabitId))]
-            public Habit Habit { get; set; } = null!;
-        }
+        [ForeignKey(nameof(HabitId))]
+        public Habit Habit { get; set; } = null!;
     }
 }

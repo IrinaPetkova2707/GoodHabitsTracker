@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DataLayer.Common;
 
 namespace DataLayer.Models
 {
@@ -14,10 +15,10 @@ namespace DataLayer.Models
         public int Id { get; set; }
 
         [Required]
-        [MaxLength(100)]
+        [MaxLength(DataConstants.Habit.TitleMaxLength)]
         public string Title { get; set; } = null!;
 
-        [MaxLength(500)]
+        [MaxLength(DataConstants.Habit.DescriptionMaxLength)]
         public string? Description { get; set; }
 
         public DateTime CreatedOn { get; set; } = DateTime.UtcNow;

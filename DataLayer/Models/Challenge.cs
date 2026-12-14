@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DataLayer.Common;
 
 namespace DataLayer.Models
 {
@@ -13,11 +14,11 @@ namespace DataLayer.Models
         public int Id { get; set; }
 
         [Required]
-        [MaxLength(100)]
+        [MaxLength(DataConstants.Challenge.TitleMaxLength)]
         public string Title { get; set; } = null!;
 
         [Required]
-        [MaxLength(1000)]
+        [MaxLength(DataConstants.Challenge.DescriptionMaxLength)]
         public string Description { get; set; } = null!;
 
         public int DurationDays { get; set; }
