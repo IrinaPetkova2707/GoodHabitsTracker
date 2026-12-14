@@ -1,5 +1,6 @@
 using DataLayer;
 using DataLayer.Models;
+using DataLayer.Seeding;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -46,5 +47,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+
+await DbInitializer.SeedAsync(app.Services);
 
 app.Run();
