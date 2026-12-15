@@ -9,6 +9,7 @@ using ViewModelsLayer.Category;
 using ViewModelsLayer.Habit;
 using Microsoft.EntityFrameworkCore;
 using DataLayer.Models;
+using System.Globalization;
 
 namespace ServicesLayer.Services
 {
@@ -116,19 +117,177 @@ namespace ServicesLayer.Services
                 .AnyAsync(h => h.Id == habitId && h.UserId == userId && !h.IsDeleted);
         }
 
-        public Task<AllHabitsQueryModel> GetAllByUserAsync(AllHabitsQueryModel query, string userId)
+        public async Task<AllHabitsQueryModel> GetAllByUserAsync(AllHabitsQueryModel query, string userId)
         {
-            throw new NotImplementedException();
+            var habitsQuery = context.Habits
+                .AsNoTracking()
+                .Where(h => h.UserId == userId && !h.IsDeleted);
+
+            if (query.CategoryId.HasValue)
+            {
+                habitsQuery = habitsQuery.Where(h => h.CategoryId == query.CategoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.SearchTerm))
+            {
+                string searchTerm = query.SearchTerm.Trim().ToLower();
+                habitsQuery = habitsQuery.Where(h =>
+                    h.Title.ToLower().Contains(searchTerm) ||
+                    (h.Description != null && h.Description.ToLower().Contains(searchTerm)));
+            }
+
+            query.TotalHabitsCount = await habitsQuery.CountAsync();
+
+            var today = DateTime.UtcNow.Date;
+
+            var rawHabits = await habitsQuery
+                .Select(h => new
+                {
+                    h.Id,
+                    h.Title,
+                    h.CreatedOn,
+                    CategoryName = h.Category.Name,
+                    LogDates = h.Logs.Select(l => l.CompletedOn.Date).ToList()
+                })
+                .ToListAsync();
+
+            var mappedHabits = rawHabits.Select(h => new HabitAllViewModel
+            {
+                Id = h.Id,
+                Title = h.Title,
+                CategoryName = h.CategoryName,
+                IsCompletedToday = h.LogDates.Contains(today),
+                CurrentStreak = CalculateCurrentStreak(h.LogDates)
+            });
+
+            mappedHabits = query.Sorting switch
+            {
+                HabitSorting.Title => mappedHabits.OrderBy(h => h.Title),
+                HabitSorting.LongestStreak => mappedHabits.OrderByDescending(h => h.CurrentStreak),
+                _ => mappedHabits.OrderByDescending(h => h.Id)
+            };
+
+            query.Habits = mappedHabits
+                .Skip((query.CurrentPage - 1) * AllHabitsQueryModel.HabitsPerPage)
+                .Take(AllHabitsQueryModel.HabitsPerPage)
+                .ToList();
+
+            query.Categories = await GetCategoriesAsync();
+
+            return query;
         }
 
-        public Task<HabitDetailsViewModel?> GetDetailsAsync(int habitId, string userId)
+        public async Task<HabitDetailsViewModel?> GetDetailsAsync(int habitId, string userId, int? year = null, int? month = null)
         {
-            throw new NotImplementedException();
+            var habit = await context.Habits
+            .AsNoTracking()
+            .Include(h => h.Category)
+            .Include(h => h.Logs)
+            .FirstOrDefaultAsync(h => h.Id == habitId && h.UserId == userId && !h.IsDeleted);
+
+            if (habit == null)
+            {
+                return null;
+            }
+
+            var now = DateTime.UtcNow;
+            int targetYear = year ?? now.Year;
+            int targetMonth = month ?? now.Month;
+
+            if (targetMonth < 1 || targetMonth > 12)
+            {
+                targetMonth = now.Month;
+                targetYear = now.Year;
+            }
+
+            var allDates = habit.Logs.Select(l => l.CompletedOn.Date).ToList();
+
+            var monthLogs = habit.Logs
+                .Where(l => l.CompletedOn.Year == targetYear && l.CompletedOn.Month == targetMonth)
+                .OrderByDescending(l => l.CompletedOn)
+                .Select(l => new HabitLogItemViewModel
+                {
+                    Date = l.CompletedOn.Date,
+                    Note = l.Note
+                })
+                .ToList();
+
+            return new HabitDetailsViewModel
+            {
+                Id = habit.Id,
+                Title = habit.Title,
+                Description = habit.Description,
+                CategoryName = habit.Category.Name,
+                CreatedOn = habit.CreatedOn,
+                CurrentStreak = CalculateCurrentStreak(allDates),
+                TotalCompletions = allDates.Count,
+                SelectedYear = targetYear,
+                SelectedMonth = targetMonth,
+                Logs = monthLogs
+            };
         }
 
-        public Task<bool> ToggleTodayLogAsync(int habitId, string userId, string? note = null)
+        public async Task<bool> ToggleLogAsync(int habitId, string userId, DateTime? date = null, string? note = null)
         {
-            throw new NotImplementedException();
+            var targetDate = (date ?? DateTime.UtcNow).Date;
+
+            // To prevent entering future dates
+            if (targetDate > DateTime.UtcNow.Date)
+            {
+                return false;
+            }
+
+            var habitExists = await ExistsAndOwnedByUserAsync(habitId, userId);
+            if (!habitExists)
+            {
+                return false;
+            }
+
+            var existingLog = await context.HabitLogs
+                .FirstOrDefaultAsync(l => l.HabitId == habitId && l.CompletedOn.Date == targetDate);
+
+            if (existingLog != null)
+            {
+                context.HabitLogs.Remove(existingLog);
+            }
+            else
+            {
+                var log = new HabitLog
+                {
+                    HabitId = habitId,
+                    CompletedOn = targetDate,
+                    Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim()
+                };
+
+                await context.HabitLogs.AddAsync(log);
+            }
+
+            await context.SaveChangesAsync();
+            return true;
+        }
+
+        private static int CalculateCurrentStreak(IEnumerable<DateTime> completedDates)
+        {
+            var uniqueDates = completedDates
+                .Select(d => d.Date)
+                .Distinct()
+                .ToHashSet();
+
+            var checkDate = DateTime.UtcNow.Date;
+
+            if (!uniqueDates.Contains(checkDate))
+            {
+                checkDate = checkDate.AddDays(-1);
+            }
+
+            int streak = 0;
+            while (uniqueDates.Contains(checkDate))
+            {
+                streak++;
+                checkDate = checkDate.AddDays(-1);
+            }
+
+            return streak;
         }
     }
 }

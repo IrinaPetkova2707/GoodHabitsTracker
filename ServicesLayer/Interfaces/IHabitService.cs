@@ -26,8 +26,8 @@ namespace ServicesLayer.Interfaces
 
         Task<AllHabitsQueryModel> GetAllByUserAsync(AllHabitsQueryModel query, string userId);
 
-        Task<HabitDetailsViewModel?> GetDetailsAsync(int habitId, string userId);
+        Task<HabitDetailsViewModel?> GetDetailsAsync(int habitId, string userId, int? year = null, int? month = null);
 
-        Task<bool> ToggleTodayLogAsync(int habitId, string userId, string? note = null);
+        Task<bool> ToggleLogAsync(int habitId, string userId, DateTime? date = null, string? note = null);
     }
 }

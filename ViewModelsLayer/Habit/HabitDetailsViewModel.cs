@@ -18,8 +18,14 @@ namespace ViewModelsLayer.Habit
 
         public DateTime CreatedOn { get; set; }
 
+        public int CurrentStreak { get; set; }
+
         public int TotalCompletions { get; set; }
 
-        public IEnumerable<DateTime> CompletedDates { get; set; } = new List<DateTime>();
+        public int SelectedYear { get; set; }
+
+        public int SelectedMonth { get; set; }
+
+        public IEnumerable<HabitLogItemViewModel> Logs { get; set; } = new List<HabitLogItemViewModel>();
     }
 }
