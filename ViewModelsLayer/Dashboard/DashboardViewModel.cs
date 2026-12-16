@@ -13,7 +13,7 @@ namespace ViewModelsLayer.Dashboard
 
         public int CompletedTodayCount { get; set; }
 
-        public int LongestStreak { get; set; }
+        public int BestStreak { get; set; }
 
         public int ActiveChallengesCount { get; set; }
 
