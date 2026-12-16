@@ -1,20 +1,32 @@
+using GoodHabitsTracker.Web.Extensions;
 using GoodHabitsTracker.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using ServicesLayer.Interfaces;
 using System.Diagnostics;
 
 namespace GoodHabitsTracker.Web.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly IStatisticsService statisticsService;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(IStatisticsService statisticsService)
         {
-            _logger = logger;
+            this.statisticsService = statisticsService;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                string? userId = User.GetUserId();
+                if (userId != null)
+                {
+                    var dashboardModel = await statisticsService.GetUserDashboardAsync(userId);
+                    return View("Dashboard", dashboardModel);
+                }
+            }
+
             return View();
         }
 
