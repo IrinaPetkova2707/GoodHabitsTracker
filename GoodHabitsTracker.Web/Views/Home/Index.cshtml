@@ -1,8 +1,47 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold mb-3">Build Better Habits, One Day at a Time</h1>
+    <p class="lead text-muted mx-auto mb-4" style="max-width: 650px;">
+        Track your daily routines, maintain your streaks, and join community challenges with GoodHabitsTracker.
+    </p>
+    <div class="d-flex justify-content-center gap-3 mb-5">
+        <a class="btn btn-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Register">Get Started</a>
+        <a class="btn btn-outline-secondary btn-lg px-4" asp-area="Identity" asp-page="/Account/Login">Log In</a>
+    </div>
+
+    <div class="row g-4 mt-2 text-start">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Daily Tracking</h2>
+                    <p class="text-muted mb-0">
+                        Organize your habits by category, check them off each day, and add quick reflection notes.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Streak Calendar</h2>
+                    <p class="text-muted mb-0">
+                        Stay motivated by watching your current and best streaks grow on an interactive monthly calendar.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Challenges</h2>
+                    <p class="text-muted mb-0">
+                        Join time-limited challenges, track your progress bar, and build lasting consistency.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
