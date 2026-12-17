@@ -1,0 +1,77 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">Admin Dashboard</h1>
+        <p class="text-muted mb-0">System overview and registered users.</p>
+    </div>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to Site</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-light h-100">
+            <div class="card-body">
+                <div class="text-muted small">Users</div>
+                <div class="fs-2 fw-bold text-primary">@ViewBag.TotalUsers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-light h-100">
+            <div class="card-body">
+                <div class="text-muted small">Habits</div>
+                <div class="fs-2 fw-bold text-success">@ViewBag.TotalHabits</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-light h-100">
+            <div class="card-body">
+                <div class="text-muted small">Habit Logs</div>
+                <div class="fs-2 fw-bold text-warning">@ViewBag.TotalLogs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-light h-100">
+            <div class="card-body">
+                <div class="text-muted small">Challenges</div>
+                <div class="fs-2 fw-bold text-info">@ViewBag.TotalChallenges</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+        <h2 class="h5 mb-0">Registered Users</h2>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th class="text-end">Habits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@user.Email</td>
+                            <td>@user.UserName</td>
+                            <td class="text-end">@user.HabitsCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
