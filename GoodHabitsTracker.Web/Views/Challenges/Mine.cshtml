@@ -1,0 +1,87 @@
+﻿@using ViewModelsLayer.Challenge
+@model IEnumerable<ChallengeAllViewModel>
+
+@{
+    ViewData["Title"] = "My Challenges";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">My Challenges</h1>
+        <p class="text-muted mb-0">Challenges you are currently participating in.</p>
+    </div>
+    <a asp-action="All" class="btn btn-outline-primary">Browse All Challenges</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You haven't joined any challenges yet.
+        <a asp-action="All" class="alert-link">Explore available challenges</a>.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var challenge in Model)
+        {
+            var progress = challenge.DurationDays > 0
+            ? Math.Min(100, (int)Math.Round((double)challenge.CompletedDays / challenge.DurationDays * 100))
+            : 0;
+            var isFinished = challenge.CompletedDays >= challenge.DurationDays;
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h2 class="h5 card-title mb-0">
+                                <a asp-action="Details" asp-route-id="@challenge.Id" class="text-decoration-none">
+                                    @challenge.Title
+                                </a>
+                            </h2>
+                            @if (isFinished)
+                            {
+                                <span class="badge bg-success">Completed</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">In Progress</span>
+                            }
+                        </div>
+
+                        <p class="text-muted small mb-3">@challenge.Description</p>
+
+                        <div class="d-flex justify-content-between text-muted small mb-2">
+                            <span>Progress</span>
+                            <strong>@challenge.CompletedDays / @challenge.DurationDays days (@progress%)</strong>
+                        </div>
+
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar @(isFinished ? "bg-success" : "bg-primary")"
+                                 role="progressbar"
+                                 style="width: @progress%;"
+                                 aria-valuenow="@progress"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <a asp-action="Details" asp-route-id="@challenge.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                            @if (!isFinished)
+                            {
+                                <form asp-action="Complete" asp-route-id="@challenge.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Complete</button>
+                                </form>
+                            }
+                            <form asp-action="Leave" asp-route-id="@challenge.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to leave this challenge?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Leave</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

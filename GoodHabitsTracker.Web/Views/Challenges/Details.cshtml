@@ -1,0 +1,107 @@
+﻿@using ViewModelsLayer.Challenge
+@model ChallengeAllViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    var progress = Model.DurationDays > 0
+        ? Math.Min(100, (int)Math.Round((double)Model.CompletedDays / Model.DurationDays * 100))
+        : 0;
+    var isFinished = Model.IsJoined && Model.CompletedDays >= Model.DurationDays;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">@Model.Title</h1>
+        <span class="badge bg-primary">@Model.DurationDays days</span>
+        @if (isFinished)
+        {
+            <span class="badge bg-success ms-1">✓ Completed</span>
+        }
+        else if (Model.IsJoined)
+        {
+            <span class="badge bg-warning text-dark ms-1">Joined</span>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Mine" class="btn btn-outline-primary">My Challenges</a>
+        <a asp-action="All" class="btn btn-outline-secondary">Back to All</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h2 class="h6 text-muted mb-2">About this challenge</h2>
+        <p class="mb-0">@Model.Description</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-light h-100">
+            <div class="card-body">
+                <div class="text-muted small">Participants</div>
+                <div class="fs-2 fw-bold text-primary">@Model.ParticipantsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-light h-100">
+            <div class="card-body">
+                <div class="text-muted small">Duration</div>
+                <div class="fs-2 fw-bold">@Model.DurationDays d</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-light h-100">
+            <div class="card-body">
+                <div class="text-muted small">Your Progress</div>
+                <div class="fs-2 fw-bold text-success">@(Model.IsJoined ? $"{Model.CompletedDays}/{Model.DurationDays}" : "—")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.IsJoined)
+{
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between small text-muted mb-2">
+                <span>Completion</span>
+                <strong>@progress%</strong>
+            </div>
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar @(isFinished ? "bg-success" : "bg-primary")"
+                     role="progressbar"
+                     style="width: @progress%;"
+                     aria-valuenow="@progress"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="d-flex gap-2">
+    @if (!Model.IsJoined)
+    {
+        <form asp-action="Join" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <button type="submit" class="btn btn-primary">Join Challenge</button>
+        </form>
+    }
+    else
+    {
+        @if (!isFinished)
+        {
+            <form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-success">Complete Challenge</button>
+            </form>
+        }
+
+        <form asp-action="Leave" asp-route-id="@Model.Id" method="post" class="d-inline"
+              onsubmit="return confirm('Are you sure you want to leave this challenge?');">
+            <button type="submit" class="btn btn-outline-danger">Leave Challenge</button>
+        </form>
+    }
+</div>

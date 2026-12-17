@@ -27,6 +27,39 @@ namespace GoodHabitsTracker.Web.Controllers
             var challenges = await challengeService.GetAllAsync(userId);
             return View(challenges);
         }
+        [HttpGet]
+        public async Task<IActionResult> Mine()
+        {
+            string? userId = User.GetUserId();
+            if (userId == null)
+            {
+                return Unauthorized();
+            }
+
+            var allChallenges = await challengeService.GetAllAsync(userId);
+            var myChallenges = allChallenges.Where(c => c.IsJoined).ToList();
+
+            return View(myChallenges);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            string? userId = User.GetUserId();
+            if (userId == null)
+            {
+                return Unauthorized();
+            }
+
+            var allChallenges = await challengeService.GetAllAsync(userId);
+            var challenge = allChallenges.FirstOrDefault(c => c.Id == id);
+            if (challenge == null)
+            {
+                return NotFound();
+            }
+
+            return View(challenge);
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
