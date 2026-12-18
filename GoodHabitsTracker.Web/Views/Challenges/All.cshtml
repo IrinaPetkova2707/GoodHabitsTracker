@@ -8,7 +8,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h1 class="h2 mb-1">Challenges</h1>
-        <p class="text-muted mb-0">Join a challenge and track your progress day by day.</p>
+        <p class="text-muted mb-0">Join a challenge, track your progress, and see your target completion date.</p>
     </div>
     @if (User.IsInRole("Administrator"))
     {
@@ -26,34 +26,71 @@
 }
 else
 {
-    <div class="row g-3">
+    <div class="row g-4">
         @foreach (var challenge in Model)
         {
             var progress = challenge.DurationDays > 0
             ? Math.Min(100, (int)Math.Round((double)challenge.CompletedDays / challenge.DurationDays * 100))
             : 0;
-            var isFinished = challenge.IsJoined && challenge.CompletedDays >= challenge.DurationDays;
+            var canComplete = challenge.IsJoined && challenge.CompletedDays >= challenge.DurationDays;
+            var daysLeft = Math.Max(0, challenge.DurationDays - challenge.CompletedDays);
+            var isFinished = canComplete;
 
             <div class="col-md-6 col-lg-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="card h-100 overflow-hidden">
+                    <div style="height: 4px; background: @(isFinished ? "#16a34a" : challenge.IsJoined ? "#2563eb" : "#e5e7eb");"></div>
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <h2 class="h5 card-title mb-0">@challenge.Title</h2>
-                            <span class="badge bg-primary">@challenge.DurationDays d</span>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle flex-shrink-0">
+                                @challenge.DurationDays days
+                            </span>
                         </div>
 
                         <p class="text-muted small mb-3">@challenge.Description</p>
 
-                        <div class="d-flex justify-content-between text-muted small mb-2">
-                            <span>Participants: <strong>@challenge.ParticipantsCount</strong></span>
-                            @if (challenge.IsJoined)
+                        <div class="bg-light rounded-3 p-3 mb-3 small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Participants</span>
+                                <strong>@challenge.ParticipantsCount</strong>
+                            </div>
+                            @if (challenge.IsJoined && challenge.JoinedOn.HasValue)
                             {
-                                <span>Progress: <strong>@challenge.CompletedDays / @challenge.DurationDays</strong></span>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted">Started</span>
+                                    <strong>@challenge.JoinedOn.Value.ToString("dd MMM yyyy")</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted">Target end</span>
+                                    <strong>@challenge.EndDate?.ToString("dd MMM yyyy")</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Status</span>
+                                    @if (canComplete)
+                                    {
+                                        <span class="text-success fw-semibold">Ready to finish</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-primary fw-semibold">@daysLeft day@(daysLeft == 1 ? "" : "s") left</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Duration</span>
+                                    <strong>@challenge.DurationDays consecutive days</strong>
+                                </div>
                             }
                         </div>
 
                         @if (challenge.IsJoined)
                         {
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Day <strong>@challenge.CompletedDays</strong> of @challenge.DurationDays</span>
+                                <strong>@progress%</strong>
+                            </div>
                             <div class="progress mb-3" style="height: 8px;">
                                 <div class="progress-bar @(isFinished ? "bg-success" : "bg-primary")"
                                      role="progressbar"
@@ -65,24 +102,26 @@ else
                             </div>
                         }
 
-                        <div class="mt-auto d-flex flex-wrap gap-2">
+                        <div class="mt-auto d-flex flex-wrap align-items-center gap-2 pt-2">
                             @if (!challenge.IsJoined)
                             {
                                 <form asp-action="Join" asp-route-id="@challenge.Id" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-primary">Join</button>
+                                    <button type="submit" class="btn btn-sm btn-primary px-3">Join Challenge</button>
                                 </form>
                             }
                             else
                             {
-                                @if (!isFinished)
+                                @if (canComplete)
                                 {
                                     <form asp-action="Complete" asp-route-id="@challenge.Id" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-success">Complete</button>
+                                        <button type="submit" class="btn btn-sm btn-success px-3">Mark Complete</button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-success align-self-center">✓ Completed</span>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                                        In Progress (@daysLeft d left)
+                                    </button>
                                 }
 
                                 <form asp-action="Leave" asp-route-id="@challenge.Id" method="post" class="d-inline"

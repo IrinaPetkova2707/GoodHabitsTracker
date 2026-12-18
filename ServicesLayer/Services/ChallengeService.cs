@@ -122,9 +122,16 @@ namespace ServicesLayer.Services
         public async Task<bool> CompleteAsync(int challengeId, string userId)
         {
             var userChallenge = await context.UsersChallenges
-                .FirstOrDefaultAsync(uc => uc.ChallengeId == challengeId && uc.UserId == userId);
+            .Include(uc => uc.Challenge)
+            .FirstOrDefaultAsync(uc => uc.ChallengeId == challengeId && uc.UserId == userId);
 
-            if (userChallenge == null)
+            if (userChallenge == null || userChallenge.IsCompleted)
+            {
+                return false;
+            }
+
+            int daysSinceJoined = (DateTime.UtcNow.Date - userChallenge.JoinedOn.Date).Days + 1;
+            if (daysSinceJoined < userChallenge.Challenge.DurationDays)
             {
                 return false;
             }

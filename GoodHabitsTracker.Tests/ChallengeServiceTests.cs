@@ -144,21 +144,30 @@ namespace GoodHabitsTracker.Tests
         }
 
         [Test]
-        public async Task CompleteAsync_ShouldMarkChallengeAsCompleted_WhenJoined()
+        public async Task CompleteAsync_ShouldMarkChallengeAsCompleted_WhenDurationElapsed()
         {
-            await challengeService.JoinAsync(1, UserId);
+            await context.UsersChallenges.AddAsync(new UserChallenge
+            {
+                ChallengeId = 2, // 7-day challenge
+                UserId = UserId,
+                JoinedOn = DateTime.UtcNow.AddDays(-7),
+                IsCompleted = false
+            });
+            await context.SaveChangesAsync();
 
-            bool result = await challengeService.CompleteAsync(1, UserId);
+            bool result = await challengeService.CompleteAsync(2, UserId);
 
             Assert.That(result, Is.True);
-            var entry = await context.UsersChallenges.FirstAsync(uc => uc.ChallengeId == 1 && uc.UserId == UserId);
+            var entry = await context.UsersChallenges.FirstAsync(uc => uc.ChallengeId == 2 && uc.UserId == UserId);
             Assert.That(entry.IsCompleted, Is.True);
         }
 
         [Test]
-        public async Task CompleteAsync_ShouldReturnFalse_WhenNotJoined()
+        public async Task CompleteAsync_ShouldReturnFalse_WhenDurationNotElapsed()
         {
-            bool result = await challengeService.CompleteAsync(1, UserId);
+            await challengeService.JoinAsync(2, UserId);
+
+            bool result = await challengeService.CompleteAsync(2, UserId);
 
             Assert.That(result, Is.False);
         }

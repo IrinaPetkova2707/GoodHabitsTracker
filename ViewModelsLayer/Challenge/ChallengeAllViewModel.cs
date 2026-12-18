@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ViewModelsLayer.Challenge
 {
@@ -19,6 +15,10 @@ namespace ViewModelsLayer.Challenge
         public int ParticipantsCount { get; set; }
 
         public bool IsJoined { get; set; }
+
+        public DateTime? JoinedOn { get; set; }
+
+        public DateTime? EndDate { get; set; }
 
         public int CompletedDays { get; set; }
     }
