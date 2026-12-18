@@ -3,13 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.9.34607.119
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataLayer", "DataLayer\DataLayer.csproj", "{20773516-7450-470E-A7B3-D686D1CD2CB2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DataLayer", "DataLayer\DataLayer.csproj", "{20773516-7450-470E-A7B3-D686D1CD2CB2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServicesLayer", "ServicesLayer\ServicesLayer.csproj", "{95639E1F-C0DA-4D99-A767-4C3E6785ED6E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServicesLayer", "ServicesLayer\ServicesLayer.csproj", "{95639E1F-C0DA-4D99-A767-4C3E6785ED6E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ViewModelsLayer", "ViewModelsLayer\ViewModelsLayer.csproj", "{5B10EA7B-0B65-410B-B3A6-050942CD97EA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ViewModelsLayer", "ViewModelsLayer\ViewModelsLayer.csproj", "{5B10EA7B-0B65-410B-B3A6-050942CD97EA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoodHabitsTracker.Web", "GoodHabitsTracker.Web\GoodHabitsTracker.Web.csproj", "{14E0CAED-1A82-4816-A5E4-67343FEBAB8A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GoodHabitsTracker.Web", "GoodHabitsTracker.Web\GoodHabitsTracker.Web.csproj", "{14E0CAED-1A82-4816-A5E4-67343FEBAB8A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoodHabitsTracker.Tests", "GoodHabitsTracker.Tests\GoodHabitsTracker.Tests.csproj", "{9EF676ED-FAA1-4D92-B0B4-895259B15234}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{14E0CAED-1A82-4816-A5E4-67343FEBAB8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{14E0CAED-1A82-4816-A5E4-67343FEBAB8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{14E0CAED-1A82-4816-A5E4-67343FEBAB8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EF676ED-FAA1-4D92-B0B4-895259B15234}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EF676ED-FAA1-4D92-B0B4-895259B15234}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EF676ED-FAA1-4D92-B0B4-895259B15234}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9EF676ED-FAA1-4D92-B0B4-895259B15234}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
