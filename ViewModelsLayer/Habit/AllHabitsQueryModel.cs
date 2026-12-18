@@ -28,5 +28,6 @@ namespace ViewModelsLayer.Habit
         public IEnumerable<CategorySelectViewModel> Categories { get; set; } = new List<CategorySelectViewModel>();
 
         public IEnumerable<HabitAllViewModel> Habits { get; set; } = new List<HabitAllViewModel>();
+        public int TotalPages => (int)Math.Ceiling((double)TotalHabitsCount / HabitsPerPage);
     }
 }

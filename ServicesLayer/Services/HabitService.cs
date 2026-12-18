@@ -167,6 +167,10 @@ namespace ServicesLayer.Services
                 _ => mappedHabits.OrderByDescending(h => h.Id)
             };
 
+            var totalPages = (int)Math.Ceiling((double)query.TotalHabitsCount / AllHabitsQueryModel.HabitsPerPage);
+            if (query.CurrentPage < 1) query.CurrentPage = 1;
+            if (totalPages > 0 && query.CurrentPage > totalPages) query.CurrentPage = totalPages;
+            
             query.Habits = mappedHabits
                 .Skip((query.CurrentPage - 1) * AllHabitsQueryModel.HabitsPerPage)
                 .Take(AllHabitsQueryModel.HabitsPerPage)

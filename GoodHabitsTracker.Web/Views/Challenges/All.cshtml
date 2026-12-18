@@ -10,6 +10,12 @@
         <h1 class="h2 mb-1">Challenges</h1>
         <p class="text-muted mb-0">Join a challenge and track your progress day by day.</p>
     </div>
+    @if (User.IsInRole("Administrator"))
+    {
+        <a asp-area="Admin" asp-controller="Home" asp-action="CreateChallenge" class="btn btn-primary">
+            + Create Challenge
+        </a>
+    }
 </div>
 
 @if (!Model.Any())
@@ -82,6 +88,14 @@ else
                                 <form asp-action="Leave" asp-route-id="@challenge.Id" method="post" class="d-inline"
                                       onsubmit="return confirm('Are you sure you want to leave this challenge?');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Leave</button>
+                                </form>
+                            }
+
+                            @if (User.IsInRole("Administrator"))
+                            {
+                                <form asp-area="Admin" asp-controller="Home" asp-action="DeleteChallenge" asp-route-id="@challenge.Id" method="post" class="d-inline ms-auto"
+                                      onsubmit="return confirm('Delete this challenge?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                                 </form>
                             }
                         </div>
