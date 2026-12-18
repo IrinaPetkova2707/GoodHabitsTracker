@@ -192,5 +192,116 @@ namespace GoodHabitsTracker.Tests
             Assert.That(result.TotalHabitsCount, Is.EqualTo(1));
             Assert.That(result.Habits.First().Title, Is.EqualTo("Alpha Run"));
         }
+        [Test]
+        public async Task GetCategoriesAsync_And_CategoryExistsAsync_ShouldWorkCorrectly()
+        {
+            var categories = (await habitService.GetCategoriesAsync()).ToList();
+
+            Assert.That(categories.Count, Is.EqualTo(2));
+            Assert.That(categories[0].Name, Is.EqualTo("Health and sport"));
+            Assert.That(await habitService.CategoryExistsAsync(1), Is.True);
+            Assert.That(await habitService.CategoryExistsAsync(999), Is.False);
+        }
+
+        [Test]
+        public async Task GetForEditAsync_ShouldReturnModel_OnlyForOwner()
+        {
+            var habit = new Habit
+            {
+                Title = "Edit Me",
+                Description = "Desc",
+                CategoryId = 1,
+                UserId = UserId,
+                CreatedOn = DateTime.UtcNow
+            };
+            await context.Habits.AddAsync(habit);
+            await context.SaveChangesAsync();
+
+            var ownerResult = await habitService.GetForEditAsync(habit.Id, UserId);
+            var otherResult = await habitService.GetForEditAsync(habit.Id, OtherUserId);
+
+            Assert.That(ownerResult, Is.Not.Null);
+            Assert.That(ownerResult!.Title, Is.EqualTo("Edit Me"));
+            Assert.That(ownerResult.Categories.Count(), Is.EqualTo(2));
+            Assert.That(otherResult, Is.Null);
+        }
+
+        [Test]
+        public async Task GetDetailsAsync_ShouldReturnDetailsWithLogsAndStreak()
+        {
+            var today = DateTime.UtcNow.Date;
+            var habit = new Habit
+            {
+                Title = "Daily Walk",
+                Description = "Walk outside",
+                CategoryId = 1,
+                UserId = UserId,
+                CreatedOn = today.AddDays(-5)
+            };
+            await context.Habits.AddAsync(habit);
+            await context.SaveChangesAsync();
+
+            await context.HabitLogs.AddRangeAsync(
+                new HabitLog { HabitId = habit.Id, CompletedOn = today, Note = "Morning" },
+                new HabitLog { HabitId = habit.Id, CompletedOn = today.AddDays(-1) }
+            );
+            await context.SaveChangesAsync();
+
+            var details = await habitService.GetDetailsAsync(habit.Id, UserId, today.Year, today.Month);
+
+            Assert.That(details, Is.Not.Null);
+            Assert.That(details!.Title, Is.EqualTo("Daily Walk"));
+            Assert.That(details.CurrentStreak, Is.EqualTo(2));
+            Assert.That(details.TotalCompletions, Is.EqualTo(2));
+            Assert.That(details.Logs.Count(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public async Task GetDetailsAsync_ShouldReturnNull_WhenNotOwnedOrDeleted()
+        {
+            var habit = new Habit
+            {
+                Title = "Secret",
+                CategoryId = 1,
+                UserId = UserId,
+                CreatedOn = DateTime.UtcNow,
+                IsDeleted = true
+            };
+            await context.Habits.AddAsync(habit);
+            await context.SaveChangesAsync();
+
+            var result = await habitService.GetDetailsAsync(habit.Id, UserId);
+            Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task GetAllByUserAsync_ShouldFilterBySearchTerm_AndSortByLongestStreak()
+        {
+            var today = DateTime.UtcNow.Date;
+            var habit1 = new Habit { Title = "Short Streak", CategoryId = 1, UserId = UserId, CreatedOn = today };
+            var habit2 = new Habit { Title = "Long Streak", CategoryId = 1, UserId = UserId, CreatedOn = today };
+            await context.Habits.AddRangeAsync(habit1, habit2);
+            await context.SaveChangesAsync();
+
+            await context.HabitLogs.AddRangeAsync(
+                new HabitLog { HabitId = habit1.Id, CompletedOn = today },
+                new HabitLog { HabitId = habit2.Id, CompletedOn = today },
+                new HabitLog { HabitId = habit2.Id, CompletedOn = today.AddDays(-1) },
+                new HabitLog { HabitId = habit2.Id, CompletedOn = today.AddDays(-2) }
+            );
+            await context.SaveChangesAsync();
+
+            var query = new AllHabitsQueryModel
+            {
+                SearchTerm = "streak",
+                Sorting = HabitSorting.LongestStreak
+            };
+
+            var result = await habitService.GetAllByUserAsync(query, UserId);
+
+            Assert.That(result.TotalHabitsCount, Is.EqualTo(2));
+            Assert.That(result.Habits.First().Title, Is.EqualTo("Long Streak"));
+            Assert.That(result.Habits.First().CurrentStreak, Is.EqualTo(3));
+        }
     }
 }
